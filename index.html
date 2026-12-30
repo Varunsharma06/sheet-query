@@ -1,0 +1,44 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Studio Six</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#fafafa;font:15px Arial,sans-serif}main{max-width:1160px;margin:auto;padding:0 4% 40px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:80px;border-bottom:1px solid #32343b}strong{font-size:20px;letter-spacing:-1px}b,i{color:var(--a)}i{font-size:26px}small,label,nav,footer{font:12px monospace;color:#abb0bc;letter-spacing:1px}nav{margin:22px 0 48px;overflow:auto}a{color:inherit;text-decoration:none;padding:10px;white-space:nowrap}a:hover,.on{background:#292b32;color:var(--a);border-radius:8px}h1{font-size:clamp(38px,6vw,74px);letter-spacing:-.055em;margin:10px 0}p{color:#bcc0cc;line-height:1.5;margin:8px 0 24px}section{display:grid;grid-template-columns: .82fr 1.3fr;gap:18px}article,aside{border:1px solid #33353d;background:#1a1c22;border-radius:20px;padding:26px;min-width:0}aside{background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--a) 14%,transparent),transparent 65%),#191b20}input,textarea,select,button{display:block;width:100%;border-radius:9px;border:1px solid #393c46;padding:13px;background:#111318;color:white;font:15px Arial;margin:8px 0 18px}textarea{resize:vertical;line-height:1.5;height:140px}button{background:var(--a);color:#121319;font-weight:bold;cursor:pointer;margin-bottom:0}button:hover{filter:brightness(1.1)}h2{font-size:clamp(26px,4vw,49px);letter-spacing:-.045em;margin:12px 0 20px;overflow-wrap:anywhere}.bar{background:#30323b;height:9px;border-radius:6px;margin:9px 0 18px}.bar div{background:var(--a);height:100%;border-radius:6px}.row{overflow-wrap:anywhere}footer{margin:28px 0}svg{width:100%;margin:15px 0}blockquote{margin:16px 0;padding:14px;border-left:3px solid var(--a);background:#ffffff06;line-height:1.5;overflow-wrap:anywhere} @media(max-width:730px){section{grid-template-columns:1fr}nav{margin-bottom:24px}article,aside{padding:18px}header small{font-size:10px}}
+</style>
+<main><header><strong><i>◩</i> Studio Six</strong><small>VARUNSHARMA06　/　LABS</small></header><nav></nav><small id=tag></small><h1></h1><p id=intro></p><section><article><form></form></article><aside aria-live=polite></aside></section><footer>LOCAL PROCESSING　 /　 Editable examples · No uploads</footer></main>
+<script>
+const catalog=[['query','Sheet Query'],['notes','Note Finder'],['runway','Runway'],['funnel','Flow Lens'],['model','Model Bench'],['forecast','Trendline']]
+const app=['query','Sheet Query','b1f88c','DATA ANALYSIS','Paste a CSV or spreadsheet range. Ask for sum, average, min, max or count by category.']
+const $=q=>document.querySelector(q),fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function field(label,value,type='number'){
+return '<label>'+label+(type==='area'?'<textarea>'+value+'</textarea>':'<input required type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' value="'+value+'">')+'</label>'}
+const inputs=()=>field('DATA · FIRST ROW = HEADERS','Region,Sales,Orders\nNorth,8400,63\nWest,6700,52\nSouth,5200,38\nEast,3900,29\nNorth,1200,10','area')+field('QUESTION','Sum Sales by Region','text')
+function check(ok,msg){if(!ok)throw Error(msg)}
+function bars(rows){
+let max=Math.max(...rows.map(x=>Math.abs(x[1])),1e-20)
+return rows.map(([l,v])=>'<div class=row><span>'+esc(l)+'</span><b>'+fmt(v)+'</b></div><div class=bar><div style="width:'+Math.abs(v)/max*100+'%"></div></div>').join('')}
+function result(l,v,body){return '<small><b>●</b>　'+esc(l)+'</small><h2>'+esc(v)+'</h2>'+body}
+function table(s){
+check(!s.includes('"'),'Use plain fields without quotes or embedded commas.')
+return s.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split(s.includes('\t')?'\t':',').map(y=>y.trim()))}
+function num(v){check(v!==''&&Number.isFinite(+v),'Check your numeric values.');return +v}
+function run(x,y,z,q){
+let [head,...data]=table(x),m=y.toLowerCase().match(/^(sum|average|min|max|count) (.+?) by (.+)$/)
+check(m&&head&&data.length,'Try Sum Sales by Region with at least one data row.')
+let [,op,col,key]=m,cols=head.map(h=>h.toLowerCase()),a=cols.indexOf(col),b=cols.indexOf(key),groups=new Map()
+check(a>=0&&b>=0&&new Set(cols).size===cols.length,'Use unique headers and exact column names.')
+for(let row of data){check(row.length===cols.length&&row[b],'Check row length and group labels.');let g=row[b];if(!groups.has(g))groups.set(g,[]);groups.get(g).push(op==='count'?1:num(row[a]))}
+let calc=v=>op==='max'?Math.max(...v):op==='min'?Math.min(...v):v.reduce((a,b)=>a+b,0)/(op==='average'?v.length:1)
+let rows=Array.from(groups,([g,v])=>[g,calc(v)]).sort((a,b)=>b[1]-a[1])
+return result(op.toUpperCase()+' · '+head[a],fmt(calc([...groups.values()].flat())),bars(rows)+'<small>Bar length shows magnitude · '+data.length+' rows</small>')
+}
+function render(){
+const i=0,[slug,name,color,cat,desc]=app
+document.title=name+' · Studio Six'
+document.body.style.setProperty('--a','#'+color)
+$('nav').innerHTML=catalog.map(([id,title],j)=>'<a class="'+(i===j?'on':'')+'" href="https://varunsharma06.github.io/Varunsharma06/#'+id+'">'+title+'</a>').join('')
+$('#tag').textContent='0'+(i+1)+'　/　'+cat
+$('h1').textContent=name
+$('#intro').textContent=desc
+$('form').innerHTML=inputs()+'<button>'+['Run query','Find passages','Calculate runway','Analyze funnel','Evaluate model','Forecast'][i]+'　↗</button>'
+$('form').onsubmit=e=>{e.preventDefault();try{$('aside').innerHTML=run(...Array.from($('form').elements).slice(0,-1).map(el=>el.type==='number'?+el.value:el.value.trim()))}catch(err){$('aside').textContent=err.message}}
+$('form').requestSubmit()}
+render()
+</script></html>
